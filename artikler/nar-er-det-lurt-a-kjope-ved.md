@@ -41,7 +41,7 @@ Bransjen ser det samme. Norsk Skogbruk beskriver at salget øker kraftig fra mid
 
 ## Hva betyr det for prisen?
 
-Høsten 2023 kostet en 40-liters sekk 109–119 kr, mens den kostet 79–89 kr på senvinteren (Norsk Skogbruk). Vår pris er 89 kr per sekk hele sesongen, med hjemlevering 499 kr per bestilling. Se [prisene i Follo](/artikler/bjorkeved-pris-follo/).
+Høsten 2023 kostet en 40-liters sekk 109–119 kr, mens den kostet 79–89 kr på senvinteren (Norsk Skogbruk). Vår pris er {pris} kr per sekk hele sesongen, med hjemlevering 499 kr per bestilling. Se [prisene i Follo](/artikler/bjorkeved-pris-follo/).
 
 [[bestill]]
 

@@ -63,7 +63,7 @@ Bor du i blokk uten ildsted, anbefaler DSB å ha en avtale om å overnatte hos n
 
 ## Ærlig om pris
 
-Ved i sekk er ikke billig varme. Med 89 kr per sekk koster nyttig varme fra ved ca. 1,6–2,0 kr per kWh. Til vanlig er det mer enn strøm, og mye mer enn en varmepumpe. Les mer i [er ved billigere enn strøm?](/artikler/ved-eller-strom/). Poenget med ved i beredskap er at ovnen gir varme også når strømmen er borte.
+Ved i sekk er ikke billig varme. Med {pris} kr per sekk koster nyttig varme fra ved ca. {pris/(17*4.3*0.75) ,1}–{pris/(14*4.3*0.75) ,1} kr per kWh. Til vanlig er det mer enn strøm, og mye mer enn en varmepumpe. Les mer i [er ved billigere enn strøm?](/artikler/ved-eller-strom/). Poenget med ved i beredskap er at ovnen gir varme også når strømmen er borte.
 
 Kjøper du ved til beredskap, kan du bruke av den i løpet av vinteren og kjøpe ny neste høst. Da har du alltid tørr ved i boden.
 

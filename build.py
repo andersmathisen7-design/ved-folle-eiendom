@@ -16,6 +16,7 @@ from pathlib import Path
 
 import config as C
 import artikler_build as AB
+import apppris
 
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
@@ -26,7 +27,7 @@ def asset(navn):
     med en ny side (21.11.2026: mellomlagret app.js stoppet vedbestillingen etter byttet til appen)."""
     import hashlib
     return f"/assets/{navn}?v={hashlib.sha256((SRC / 'assets' / navn).read_bytes()).hexdigest()[:10]}"
-OUT = ROOT / "public"
+OUT = Path(os.environ.get("OUT_DIR") or ROOT / "public")  # OUT_DIR brukes av testene
 TODAY = date.today().isoformat()
 # I GitHub Actions settes SITE_URL/BASE_PATH automatisk (se .github/workflows/pages.yml),
 # slik at siden fungerer både på github.io-adressen og på eget domene.
@@ -34,6 +35,13 @@ URL = (os.environ.get("SITE_URL") or C.SITE_URL).rstrip("/")
 BASE = os.environ.get("BASE_PATH", "").rstrip("/")
 # Appen Nettsideferdig tar imot vedbestillingene. APP_URL i miljøet overstyrer (f.eks. en falsk app lokalt i tester).
 APP = (os.environ.get("APP_URL") or C.APP_URL).rstrip("/")
+# Prisen på en sekk kommer fra appen (varen APP_VARE). Svarer ikke appen, brukes PRODUCT["price"] i config.py.
+# Alle priser og summer på siden regnes fra denne ene verdien. Byggingen stopper heller enn å publisere 0 eller ingenting.
+PRIS, PRIS_KILDE = apppris.sekkpris()
+if isinstance(PRIS, bool) or not isinstance(PRIS, (int, float)) or PRIS <= 0:
+    raise SystemExit(f"Stopper byggingen: ingen gyldig pris på sekken (fikk {PRIS!r} fra {PRIS_KILDE}).")
+C.PRODUCT["price"] = PRIS
+print(f"Pris per sekk: {PRIS} kr (fra {'appen' if PRIS_KILDE == 'app' else 'config.py, appen svarte ikke'})")
 P = C.PRODUCT
 CO = C.COMPANY
 
@@ -792,7 +800,7 @@ def page_404():
 
 # ---------------------------------------------------------------- artikler
 
-ARTICLES = AB.load()
+ARTICLES = AB.load({"pris": P["price"], "levering": C.DELIVERY_FEE or 0})
 
 
 def cta_block():
@@ -1082,11 +1090,16 @@ def widget_kalkulator():
 <p class="out">Du trenger ca. <strong id="k-sekker">–</strong> sekker à 40 liter (<span id="k-kg">–</span> kg ved).</p>
 <p class="muted small">Bor du i Follo? Levert fra oss: <strong id="k-pris">–</strong>.</p>
 <p class="credit">Vedkalkulator fra <a href="{URL}/artikler/hvor-mye-ved-trenger-jeg/" target="_blank" rel="noopener">{esc(C.BRAND)}</a></p>"""
-    script = f"""<script>(function(){{var b=document.getElementById("k-bruk"),m=document.getElementById("k-mnd");
+    # Prisen og leveringen fra byggingen vises først. Så hentes de fra appen (GET /api/oppsett), så summen stemmer med appen.
+    script = f"""<script>(function(){{var b=document.getElementById("k-bruk"),m=document.getElementById("k-mnd"),pris={json.dumps(P['price'])},lev={json.dumps(fee)};
 function c(){{var p=b.value.split("|"),n=Math.max(5,Math.round(+p[0]*+p[1]*(+m.value)*4.33));
 document.getElementById("k-sekker").textContent=n;document.getElementById("k-kg").textContent=(n*{P['kg']}).toLocaleString("nb-NO");
-document.getElementById("k-pris").textContent=(n*{P['price']}+{fee}).toLocaleString("nb-NO")+" kr";}}
-b.addEventListener("change",c);m.addEventListener("change",c);c();}})();</script>"""
+document.getElementById("k-pris").textContent=(n*pris+lev).toLocaleString("nb-NO")+" kr";}}
+b.addEventListener("change",c);m.addEventListener("change",c);c();
+try{{fetch({json.dumps(APP + "/api/oppsett")}).then(function(r){{return r.json();}}).then(function(o){{
+var v=(o.varer||[]).filter(function(x){{return String(x.navn||"").trim().toLowerCase()==={json.dumps(C.APP_VARE.strip().lower(), ensure_ascii=False)};}})[0];
+if(v&&v.pris_ore>0)pris=v.pris_ore/100;var g=(o.levering||{{}}).gebyr_ore;if(typeof g==="number"&&g>=0)lev=g/100;c();}}).catch(function(){{}});}}catch(e){{}}
+}})();</script>"""
     return widget_page("Vedkalkulator", inner, script)
 
 
@@ -1277,12 +1290,33 @@ def load_vedpriser():
                 r["pris_kr"] = float(r["pris_kr"])
             except (ValueError, KeyError):
                 continue
+            if r.get("selger") == C.BRAND:  # vår egen pris: fra appen, ikke tallet i CSV-fila
+                r["pris_kr"] = float(P["price"])
             r["per40"] = r["pris_kr"] / r["liter"] * 40
             rows.append(r)
     return rows
 
 
 VEDPRISER = load_vedpriser()
+
+
+def vedpris_csv():
+    """CSV-fila til nedlasting med vår egen pris fra appen (resten av radene er som i src/data/)."""
+    import csv
+    import io
+    f = OUT / "data" / C.VEDPRIS["csv"]
+    if not f.exists():
+        return
+    rows = list(csv.reader(io.StringIO(f.read_text(encoding="utf-8"))))
+    if not rows:
+        return
+    head, i_s, i_p = rows[0], rows[0].index("selger"), rows[0].index("pris_kr")
+    for r in rows[1:]:
+        if len(r) > i_p and r[i_s] == C.BRAND:
+            r[i_p] = f"{float(P['price']):.2f}"
+    out = io.StringIO()
+    csv.writer(out, lineterminator="\n").writerows(rows)
+    f.write_text(out.getvalue(), encoding="utf-8")
 
 
 def median(xs):
@@ -1479,6 +1513,9 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SRC, OUT)
+    vedpris_csv()
+    # Prisen siden er bygget med. Den planlagte sjekken (.github/workflows/pris.yml) bygger på nytt når appen har en annen.
+    write("pris.json", json.dumps({"pris": P["price"], "kilde": PRIS_KILDE, "vare": C.APP_VARE, "bygget": TODAY}, ensure_ascii=False) + "\n")
 
     write("index.html", page_index())
     for a in C.AREAS:

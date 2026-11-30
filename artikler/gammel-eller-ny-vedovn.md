@@ -29,12 +29,12 @@ En sekk på 40 liter og ca. 14 kg gir derfor ca. 45 kWh varme i en ny ovn og ca.
 
 En gjennomsnittlig vedfyrende husstand i Akershus brenner ca. 655 kg ved i året, eller ca. 47 sekker (SSB). Slik ser det ut hvis du skal ha samme varme som 47 sekker gir i en ny ovn:
 
-| Ovn | Sekker for samme varme | Kostnad med 89 kr per sekk |
+| Ovn | Sekker for samme varme | Kostnad med {pris} kr per sekk |
 |---|---|---|
-| Ny ovn (75 %) | 47 | ca. 4 180 kr |
-| Gammel ovn (50 %) | ca. 70 | ca. 6 230 kr |
+| Ny ovn (75 %) | 47 | ca. {pris*47 ~10} kr |
+| Gammel ovn (50 %) | ca. 70 | ca. {pris*70 ~10} kr |
 
-Med en gammel ovn bruker du altså ca. 23 sekker mer i året. Det er ca. 2 000 kr ekstra med vår sekkpris, og hjemlevering kommer i tillegg.
+Med en gammel ovn bruker du altså ca. 23 sekker mer i året. Det er ca. {pris*23 ~100} kr ekstra med vår sekkpris, og hjemlevering kommer i tillegg.
 
 **Ærlig om regnestykket:** En ny ovn koster mange tusen kroner, i tillegg til montering. Vi har ikke gode tall for hva et ovnsbytte koster i Follo, så vi kan ikke si hvor mange år det tar før byttet har betalt seg. Fyrer du lite, tar det lang tid. Fyrer du mye, eller er ovnen gammel og utett, går det raskere. Folkehelseinstituttet (FHI) sier at å bytte til en moderne, rentbrennende ovn er det aller viktigste du kan gjøre for å fyre mer helsevennlig.
 

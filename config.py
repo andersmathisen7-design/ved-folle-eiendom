@@ -32,7 +32,7 @@ COMPANY = {
 # Priser hentet fra folloes.no/salg-av-bjorkeved/ (september 2026).
 PRODUCT = {
     "name": "Bjørkeved i 40-liters sekk",
-    "price": 89,              # kr per sekk
+    "price": 89,              # kr per sekk. RESERVE: prisen hentes fra appen (APP_VARE) når siden bygges, se apppris.py
     "vat_text": "inkl. mva",  # sjekk med regnskapsfører at prisen er inkl. mva
     "liters": 40,
     "kg": 14,
