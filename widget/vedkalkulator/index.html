@@ -33,8 +33,12 @@ a{color:#2e5a41}.fyre-svar{font-weight:800;font-size:1.05rem;margin:0 0 8px}.fyr
 </div>
 <p class="out">Du trenger ca. <strong id="k-sekker">–</strong> sekker à 40 liter (<span id="k-kg">–</span> kg ved).</p>
 <p class="muted small">Bor du i Follo? Levert fra oss: <strong id="k-pris">–</strong>.</p>
-<p class="credit">Vedkalkulator fra <a href="https://follobjorkeved.no/artikler/hvor-mye-ved-trenger-jeg/" target="_blank" rel="noopener">Follo Bjørkeved</a></p></div><script>(function(){var b=document.getElementById("k-bruk"),m=document.getElementById("k-mnd");
+<p class="credit">Vedkalkulator fra <a href="https://follobjorkeved.no/artikler/hvor-mye-ved-trenger-jeg/" target="_blank" rel="noopener">Follo Bjørkeved</a></p></div><script>(function(){var b=document.getElementById("k-bruk"),m=document.getElementById("k-mnd"),pris=109,lev=499;
 function c(){var p=b.value.split("|"),n=Math.max(5,Math.round(+p[0]*+p[1]*(+m.value)*4.33));
 document.getElementById("k-sekker").textContent=n;document.getElementById("k-kg").textContent=(n*14).toLocaleString("nb-NO");
-document.getElementById("k-pris").textContent=(n*89+499).toLocaleString("nb-NO")+" kr";}
-b.addEventListener("change",c);m.addEventListener("change",c);c();})();</script></body></html>
+document.getElementById("k-pris").textContent=(n*pris+lev).toLocaleString("nb-NO")+" kr";}
+b.addEventListener("change",c);m.addEventListener("change",c);c();
+try{fetch("https://folloes.app.nettsideferdig.no/api/oppsett").then(function(r){return r.json();}).then(function(o){
+var v=(o.varer||[]).filter(function(x){return String(x.navn||"").trim().toLowerCase()==="bjørkeved 40 l";})[0];
+if(v&&v.pris_ore>0)pris=v.pris_ore/100;var g=(o.levering||{}).gebyr_ore;if(typeof g==="number"&&g>=0)lev=g/100;c();}).catch(function(){});}catch(e){}
+})();</script></body></html>

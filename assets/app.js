@@ -32,6 +32,59 @@
       .replace(/;\s*(.)/g, function (_, c) { return ". " + c.toUpperCase(); }).replace(/\.?\s*$/, ".");
   };
 
+  // Appen Nettsideferdig (S.app) tar imot bestillingen og bestemmer leveringsdagene. Kall med tidsgrense; gir {status, j}.
+  var APP = S.app || "";
+  function api(sti, opts, ms) {
+    opts = opts || {};
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms || 15000) : null;
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(APP + sti, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { clearTimeout(timer); return { status: r.status, j: j || {} }; });
+    }, function (err) {
+      clearTimeout(timer);
+      throw (err && err.name === "AbortError") ? new Error("Tidsavbrudd " + Math.round((ms || 15000) / 1000) + " s") : err;
+    });
+  }
+  // Varen, tilleggene og fast levering fra appen (GET /api/oppsett), hentet én gang.
+  var oppsett = null, oppsettP = null;
+  function loadOppsett() {
+    if (oppsett) return Promise.resolve(oppsett);
+    if (!oppsettP) oppsettP = api("/api/oppsett").then(function (r) {
+      if (r.status !== 200 || !r.j.varer) throw new Error("Oppsett " + r.status);
+      oppsett = r.j;
+      try { brukPriser(oppsett); } catch (e) {} // en feil her skal aldri stoppe bestillingen
+      return oppsett;
+    }).catch(function (e) { oppsettP = null; throw e; });
+    return oppsettP;
+  }
+  var lik = function (a, b) { return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase(); };
+  function varen(o) { return (o.varer || []).filter(function (x) { return lik(x.navn, S.appVare); })[0]; }
+  function vareId(o) {
+    var v = varen(o);
+    if (!v) throw new Error("Fant ikke varen " + S.appVare);
+    return v.id;
+  }
+  // Prisene i appen gjelder. Prisen på sekken, hjemleveringen og bæringen (tillegg med samme navn som i
+  // CARRY_OPTIONS) erstatter tallene fra byggingen så snart /api/oppsett har svart, og summene regnes på nytt.
+  // Til da vises tallene fra byggingen (som også kommer fra appen, se apppris.py).
+  var kr = function (ore) { return typeof ore === "number" && isFinite(ore) && ore >= 0 ? Math.round(ore) / 100 : null; };
+  var naarPris = [];
+  function brukPriser(o) {
+    var v = varen(o), p = v && kr(v.pris_ore), lev = o.levering || {}, g = kr(lev.gebyr_ore);
+    if (p > 0) S.price = p;
+    if (g != null) S.deliveryFee = g;
+    document.querySelectorAll("#f-baering option").forEach(function (op) {
+      var label = (S.carry || {})[op.value];
+      if (!label || op.value === "ingen") return;
+      var t = (lev.tillegg || []).filter(function (x) { return lik(x.navn, label) && (!x.per || x.per === "enhet"); })[0], f = t && kr(t.pris_ore);
+      if (f == null) return;
+      op.dataset.fee = String(f);
+      op.textContent = label + (f ? " (+" + f.toLocaleString("nb-NO") + " kr/sekk)" : "");
+    });
+    naarPris.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+
   document.querySelectorAll('[data-track="tel"]').forEach(function (a) {
     a.addEventListener("click", function () { track("click_tel"); });
   });
@@ -82,6 +135,7 @@
       return sacks;
     };
     kb.addEventListener("change", kcalc); km.addEventListener("change", kcalc); kcalc();
+    naarPris.push(kcalc);
     document.getElementById("k-bestill").addEventListener("click", function () {
       var n = kcalc(), q = document.getElementById("f-antall");
       if (q) { q.value = n; q.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -91,6 +145,9 @@
   document.querySelectorAll('[data-track="article_cta"]').forEach(function (a) {
     a.addEventListener("click", function () { track("article_cta"); });
   });
+
+  // Henter prisene fra appen med en gang (også på sider med bare kalkulatoren).
+  if (APP && (form || kb)) loadOppsett().catch(function () {});
 
   if (!form) return;
 
@@ -107,7 +164,7 @@
     var fee = parseInt(carry.options[carry.selectedIndex].dataset.fee, 10) || 0;
     var wood = n * S.price, carryTotal = n * fee; // bæring er per sekk
     var total = wood + carryTotal + (S.deliveryFee || 0);
-    document.getElementById("s-ved").textContent = n + " × " + S.price + " kr = " + fmt(wood);
+    document.getElementById("s-ved").textContent = n + " × " + fmt(S.price) + " = " + fmt(wood);
     document.getElementById("s-baering").textContent = fee ? n + " × " + fee + " kr = " + fmt(carryTotal) : "–";
     document.getElementById("s-total").textContent = fmt(total);
     document.getElementById("s-qty").textContent = n + " sekker = " + fmt(wood) + (S.kg ? " (ca. " + (n * S.kg).toLocaleString("nb-NO") + " kg)" : "");
@@ -181,6 +238,7 @@
     if (e.target === freq) track("hyppighet_valgt:" + freqKey());
   });
   calc();
+  naarPris.push(calc);
 
   // Navn, telefon og e-post fylt ut (én gang): skiller «stoppet før kontaktinfo» fra «stoppet før Send».
   var kontaktTalt = false;
@@ -190,36 +248,6 @@
     if (fylt) { kontaktTalt = true; track("kontakt_utfylt"); }
   });
 
-  // Appen Nettsideferdig (S.app) tar imot bestillingen og bestemmer leveringsdagene. Kall med tidsgrense; gir {status, j}.
-  var APP = S.app || "";
-  function api(sti, opts, ms) {
-    opts = opts || {};
-    var ctl = typeof AbortController === "function" ? new AbortController() : null;
-    var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms || 15000) : null;
-    if (ctl) opts.signal = ctl.signal;
-    return fetch(APP + sti, opts).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { clearTimeout(timer); return { status: r.status, j: j || {} }; });
-    }, function (err) {
-      clearTimeout(timer);
-      throw (err && err.name === "AbortError") ? new Error("Tidsavbrudd " + Math.round((ms || 15000) / 1000) + " s") : err;
-    });
-  }
-  // Varen, tilleggene og fast levering fra appen (GET /api/oppsett), hentet én gang.
-  var oppsett = null, oppsettP = null;
-  function loadOppsett() {
-    if (oppsett) return Promise.resolve(oppsett);
-    if (!oppsettP) oppsettP = api("/api/oppsett").then(function (r) {
-      if (r.status !== 200 || !r.j.varer) throw new Error("Oppsett " + r.status);
-      oppsett = r.j; return oppsett;
-    }).catch(function (e) { oppsettP = null; throw e; });
-    return oppsettP;
-  }
-  var lik = function (a, b) { return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase(); };
-  function vareId(o) {
-    var v = (o.varer || []).filter(function (x) { return lik(x.navn, S.appVare); })[0];
-    if (!v) throw new Error("Fant ikke varen " + S.appVare);
-    return v.id;
-  }
   // Bæringen er et tillegg i appen med samme navn som teksten i CARRY_OPTIONS. «ingen» er ingen tillegg.
   // Finnes ikke tillegget, sendes bestillingen uten, og bæringen står i meldingen (carryNote).
   function tillegg(o) {
@@ -392,7 +420,6 @@
       renderDays();
     }
   }).catch(function () {});
-  if (APP) loadOppsett().catch(function () {});
   ["input", "change"].forEach(function (t) {
     form.addEventListener(t, function (e) {
       if (e.target === qty || e.target === carry || e.target === area || e.target === addr) { renderDays(); checkLedig(); }
@@ -462,6 +489,7 @@
     setBtn(true);
 
     loadOppsett().then(function (o) {
+      total = calc(); // med prisene fra appen, så takkesiden viser samme sum som bekreftelsen
       var t = tillegg(o), fu = fastUker(o), melding = [];
       // Vedabonnement uten fast levering i appen: hyppigheten står først i meldingen, så eieren ser den.
       if (repeat && !fu) melding.push("Vedabonnement: " + data["Hyppighet"].toLowerCase() + ".");
