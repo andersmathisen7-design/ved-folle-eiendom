@@ -1,5 +1,5 @@
 ---
-title: Røykvarsler og slukkeutstyr – dette er kravene når du fyrer med ved
+title: Krav til røykvarsler og slukkeutstyr når du fyrer
 description: Alle boliger skal ha røykvarsler i hver etasje og slukkeutstyr. Se DSBs krav, hvor varslerne skal sitte, og hvor ofte du må sjekke utstyret.
 date: 2026-11-09
 order: 11
