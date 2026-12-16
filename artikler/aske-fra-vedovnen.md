@@ -1,5 +1,5 @@
 ---
-title: Aske fra vedovnen – slik tømmer og kaster du den trygt i Follo
+title: Aske fra vedovnen – tøm og kast den trygt
 description: Aske kan ulme i flere døgn. Slik tømmer du ovnen trygt, hvor lenge asken må stå ute, og hvor du kaster den i Follo (Follo Ren).
 date: 2026-10-19
 order: 10
