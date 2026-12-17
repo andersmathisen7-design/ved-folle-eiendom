@@ -37,11 +37,11 @@ BASE = os.environ.get("BASE_PATH", "").rstrip("/")
 APP = (os.environ.get("APP_URL") or C.APP_URL).rstrip("/")
 # Prisen på en sekk kommer fra appen (varen APP_VARE). Svarer ikke appen, brukes PRODUCT["price"] i config.py.
 # Alle priser og summer på siden regnes fra denne ene verdien. Byggingen stopper heller enn å publisere 0 eller ingenting.
-PRIS, PRIS_KILDE = apppris.sekkpris()
+PRIS, UTSOLGT, PRIS_KILDE = apppris.status()  # UTSOLGT: lageret i appen er 0 (JSON-LD OutOfStock; app.js viser det på siden)
 if isinstance(PRIS, bool) or not isinstance(PRIS, (int, float)) or PRIS <= 0:
     raise SystemExit(f"Stopper byggingen: ingen gyldig pris på sekken (fikk {PRIS!r} fra {PRIS_KILDE}).")
 C.PRODUCT["price"] = PRIS
-print(f"Pris per sekk: {PRIS} kr (fra {'appen' if PRIS_KILDE == 'app' else 'config.py, appen svarte ikke'})")
+print(f"Pris per sekk: {PRIS} kr (fra {'appen' if PRIS_KILDE == 'app' else 'config.py, appen svarte ikke'})" + (" – UTSOLGT i appen" if UTSOLGT else ""))
 P = C.PRODUCT
 CO = C.COMPANY
 
@@ -106,7 +106,7 @@ def product_ld():
             "@id": f"{URL}/#offer",
             "price": str(P["price"]),
             "priceCurrency": "NOK",
-            "availability": "https://schema.org/InStock",
+            "availability": "https://schema.org/" + ("OutOfStock" if UTSOLGT else "InStock"),
             "url": f"{URL}/#bestill",
             "seller": {"@id": f"{URL}/#business"},
             "areaServed": "Follo",
@@ -1515,7 +1515,7 @@ def main():
     shutil.copytree(SRC, OUT)
     vedpris_csv()
     # Prisen siden er bygget med. Den planlagte sjekken (.github/workflows/pris.yml) bygger på nytt når appen har en annen.
-    write("pris.json", json.dumps({"pris": P["price"], "kilde": PRIS_KILDE, "vare": C.APP_VARE, "bygget": TODAY}, ensure_ascii=False) + "\n")
+    write("pris.json", json.dumps({"pris": P["price"], "utsolgt": UTSOLGT, "kilde": PRIS_KILDE, "vare": C.APP_VARE, "bygget": TODAY}, ensure_ascii=False) + "\n")
 
     write("index.html", page_index())
     for a in C.AREAS:

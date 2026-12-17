@@ -41,8 +41,8 @@ class FalskApp(BaseHTTPRequestHandler):
         pass
 
 
-def oppsett(pris_ore, navn=None):
-    return 200, {"varer": [{"id": 1, "navn": navn or C.APP_VARE, "pris_ore": pris_ore, "utsolgt": False}],
+def oppsett(pris_ore, navn=None, utsolgt=False):
+    return 200, {"varer": [{"id": 1, "navn": navn or C.APP_VARE, "pris_ore": pris_ore, "utsolgt": utsolgt}],
                  "levering": {"gebyr_ore": 49900, "tillegg": []}}
 
 
@@ -116,6 +116,22 @@ class Bygging(unittest.TestCase):
                 if f.suffix in (".html", ".txt", ".xml", ".csv"):
                     self.assertNotRegex(f.read_text(encoding="utf-8"), r"\{(pris|levering)", f.name)
 
+    def test_utsolgt_i_appen(self):
+        SVAR["oppsett"] = oppsett(10900, utsolgt=True)
+        with tempfile.TemporaryDirectory() as out:
+            r = bygg(self.app, out)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("UTSOLGT", r.stdout)
+            self.assertIs(json.loads(les(out, "pris.json"))["utsolgt"], True)
+            forside = les(out, "index.html")
+            self.assertIn("schema.org/OutOfStock", forside)
+            self.assertNotIn("schema.org/InStock", forside)
+        SVAR["oppsett"] = oppsett(10900)
+        with tempfile.TemporaryDirectory() as out:
+            self.assertEqual(bygg(self.app, out).returncode, 0)
+            self.assertIs(json.loads(les(out, "pris.json"))["utsolgt"], False)
+            self.assertIn("schema.org/InStock", les(out, "index.html"))
+
     def test_appen_svarer_ikke_da_brukes_config(self):
         with tempfile.TemporaryDirectory() as out:
             r = bygg(f"http://127.0.0.1:{ledig_port()}", out)
@@ -151,6 +167,14 @@ class Bygging(unittest.TestCase):
             f.write_text('{"pris": 109}')
             self.assertEqual(sjekk(), "endret=false")
             f.write_text('{"pris": 89}')
+            self.assertEqual(sjekk(), "endret=true")
+            # Utsolgt eller på lager igjen: siden bygges på nytt (JSON-LD), også når prisen er den samme.
+            f.write_text('{"pris": 109, "utsolgt": false}')
+            SVAR["oppsett"] = oppsett(10900, utsolgt=True)
+            self.assertEqual(sjekk(), "endret=true")
+            f.write_text('{"pris": 109, "utsolgt": true}')
+            self.assertEqual(sjekk(), "endret=false")
+            SVAR["oppsett"] = oppsett(10900)
             self.assertEqual(sjekk(), "endret=true")
             f.unlink()
             self.assertEqual(sjekk(), "endret=true")

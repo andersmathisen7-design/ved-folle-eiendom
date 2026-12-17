@@ -211,6 +211,36 @@ const tests = [
     assert.strictEqual(seen.bestill[1].dato, DAGER[2]);
     await ctx.close();
   }],
+  ["Utsolgt i appen: siden sier det med en gang, knappene går til telefonen, og ingen bestilling sendes", async (b) => {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 800 } }), page = await ctx.newPage();
+    const UTSOLGT = JSON.parse(JSON.stringify(OPPSETT));
+    UTSOLGT.varer[0].utsolgt = true;
+    const seen = await mockApp(ctx, { oppsett: UTSOLGT });
+    await page.goto(BASE + "/ved-as/");
+    await page.waitForSelector("#order-form .utsolgt-melding", { timeout: 5000 });
+    assert.ok(/utsolgt/i.test(await tekst(page, "#order-form .utsolgt-melding")));
+    assert.ok(/48 99 39 00/.test(await tekst(page, "#order-form .utsolgt-melding")));
+    assert.ok(await page.$eval("#order-form button[type=submit]", (x) => x.disabled), "Send-knappen kan trykkes");
+    assert.ok(/^tel:/.test(await page.$eval(".sticky-cta", (a) => a.getAttribute("href"))), "knappen nederst går ikke til telefonen");
+    assert.ok(/Utsolgt/.test(await tekst(page, ".sticky-cta")));
+    await page.$eval("#order-form", (f) => f.requestSubmit());
+    await page.waitForTimeout(300);
+    assert.strictEqual(seen.bestill.length, 0);
+    assert.ok(/utsolgt/i.test(await tekst(page, "#form-msg")));
+    await ctx.close();
+  }],
+  ["409 utsolgt (varen gikk tom mens siden var åpen): «utsolgt», ikke «dagen ble full», og dagen står ledig", async (b) => {
+    const ctx = await b.newContext(), page = await ctx.newPage();
+    await mockApp(ctx, { bestill: () => [409, { ok: false, feil: ["utsolgt: Bjørkeved 40 L"] }] });
+    await fyllUt(page, {});
+    await page.click("#f-dager button:not([disabled])");
+    const dato = await page.$eval("#f-leveringsdag", (el) => el.value);
+    const feil = await send(page);
+    assert.ok(/utsolgt/i.test(feil) && !/full/.test(feil), feil);
+    assert.strictEqual(await page.$eval("#f-leveringsdag", (el) => el.value), dato);
+    assert.ok(await page.$eval("#order-form button[type=submit]", (x) => x.disabled));
+    await ctx.close();
+  }],
   ["Appen er nede: feilmelding med telefonnummeret, ingen takkeside", async (b) => {
     const ctx = await b.newContext(), page = await ctx.newPage();
     await mockApp(ctx, { bestill: "nede" });

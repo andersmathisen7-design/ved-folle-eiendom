@@ -4,7 +4,7 @@
   var EVENT_NAMES = {
     click_tel: "Trykket på telefonnummer", begin_checkout: "Begynte på bestilling",
     generate_lead: "Bestilling sendt", order_error: "Feil ved sending av bestilling", order_retry_ok: "Bestillingen kom fram på forsøk",
-    bestilt_via: "Bestillingen gikk via",
+    bestilt_via: "Bestillingen gikk via", utsolgt_vist: "Så at veden er utsolgt",
     purchase_lead_view: "Så takkesiden", article_cta: "Klikket bestill i artikkel",
     calculator_to_order: "Brukte vedkalkulatoren", price_check: "Sjekket pris i skjemaet",
     form_invalid: "Trykket Send, men et felt manglet", kontakt_utfylt: "Fylte ut navn, telefon og e-post",
@@ -54,6 +54,7 @@
       if (r.status !== 200 || !r.j.varer) throw new Error("Oppsett " + r.status);
       oppsett = r.j;
       try { brukPriser(oppsett); } catch (e) {} // en feil her skal aldri stoppe bestillingen
+      try { brukUtsolgt(oppsett); } catch (e) {}
       return oppsett;
     }).catch(function (e) { oppsettP = null; throw e; });
     return oppsettP;
@@ -83,6 +84,33 @@
       op.textContent = label + (f ? " (+" + f.toLocaleString("nb-NO") + " kr/sekk)" : "");
     });
     naarPris.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+
+  // Utsolgt i appen (lageret er 0, Oppsett → Varer): siden sier det med en gang, i stedet for at kunden fyller ut
+  // alt og får en feil når bestillingen sendes. Knappene peker til telefonen, og skjemaet sender ingenting.
+  var utsolgt = false;
+  function utsolgtHtml() {
+    var t = String(S.phone || "");
+    return "Bjørkeveden er utsolgt akkurat nå. Ring oss på <a href=\"tel:" + t.replace(/\s/g, "") + "\" data-track=\"tel\">" + t +
+      "</a>, så sier vi fra når vi har mer.";
+  }
+  function brukUtsolgt(o) {
+    var v = varen(o);
+    if (!v || v.utsolgt !== true || utsolgt) return;
+    utsolgt = true;
+    document.documentElement.classList.add("utsolgt");
+    document.querySelectorAll('a.btn[href="#bestill"]:not(.sticky-cta)').forEach(function (a) { a.textContent = "Utsolgt akkurat nå"; });
+    var c = document.querySelector(".sticky-cta");
+    if (c) { c.textContent = "Utsolgt – ring oss " + (S.phone || ""); c.setAttribute("href", "tel:" + String(S.phone || "").replace(/\s/g, "")); }
+    var f = document.getElementById("order-form");
+    if (f) {
+      var m = document.createElement("p");
+      m.className = "utsolgt-melding"; m.setAttribute("role", "status"); m.innerHTML = utsolgtHtml();
+      f.insertBefore(m, f.firstChild);
+      var b = f.querySelector('button[type="submit"]');
+      if (b) { b.disabled = true; var l = b.querySelector(".btn-label"); if (l) l.textContent = "Utsolgt"; }
+    }
+    track("utsolgt_vist");
   }
 
   document.querySelectorAll('[data-track="tel"]').forEach(function (a) {
@@ -469,6 +497,7 @@
   function send() {
     msg.className = "form-msg"; msg.textContent = "";
     if (form._honey && form._honey.value) return;
+    if (utsolgt) { msg.className = "form-msg err"; msg.innerHTML = utsolgtHtml(); return; }
     if (!validate()) {
       msg.className = "form-msg err";
       msg.textContent = "Fyll inn feltene som er markert med rødt.";
@@ -508,6 +537,14 @@
       if (r.status === 200 && r.j.ok) { track("bestilt_via:app"); done(data, total); return; }
       setBtn(false);
       var feil = (r.j.feil || [])[0] || ("Feil " + r.status);
+      if (r.status === 409 && /utsolgt/i.test(feil)) {
+        // Varen ble utsolgt mens siden var åpen: ingen ny dag hjelper.
+        brukUtsolgt({ varer: [{ navn: S.appVare, utsolgt: true }] });
+        msg.className = "form-msg err";
+        msg.innerHTML = utsolgtHtml();
+        track("order_error:utsolgt");
+        return;
+      }
       if (r.status === 409) {
         // Dagen ble full (eller kan ikke velges lenger): kunden velger en annen dag og sender igjen.
         full[dato] = true;
