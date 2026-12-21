@@ -2,14 +2,14 @@
 title: Hva koster bjørkeved levert i Follo i 2026?
 description: Vi sammenlignet levert pris på bjørkeved i Follo høsten 2026. 40-liters sekker koster 89–135 kr, og levering 350–499 kr. Se hele tabellen.
 date: 2026-09-25
-updated: 2026-12-14
+updated: 2026-12-21
 order: 2
 kort: Høsten 2026 koster en 40-liters sekk bjørkeved 89–135 kr hos selgere som leverer i Follo, og hjemlevering koster typisk 350–499 kr per bestilling. Se på totalprisen for hele bestillingen, ikke bare sekkprisen – levering og bæring utgjør mye når du kjøper få sekker.
 faq: Hva er vanlig pris på en sekk bjørkeved? || Høsten 2026 lå 40-liters sekker med bjørkeved på 89–135 kr hos selgere som leverer i Follo. I byggevarehus der du henter selv, lå prisen rundt 70–90 kr per sekk.
 faq: Hva koster det å få ved levert? || Hjemlevering koster typisk 350–499 kr per bestilling i Follo. Noen tar i tillegg betalt for å bære veden inn, fra ca. 8 kr per sekk eller et fast tillegg per bestilling.
 faq: Er det billigere å hente ved selv? || Sekkprisen er ofte litt lavere i byggevarehus, men du må frakte og bære selv. En 40-liters sekk veier ca. 14 kg, så 20 sekker er nesten 300 kg.
 ---
-Prisen på ved består av tre deler: **sekkprisen**, **hjemlevering** og eventuelt **bæring**. Det er totalen som teller. Vi gikk gjennom prisene hos selgere som leverer i Follo, slik de sto på nettsidene deres 14. desember 2026.
+Prisen på ved består av tre deler: **sekkprisen**, **hjemlevering** og eventuelt **bæring**. Det er totalen som teller. Vi gikk gjennom prisene hos selgere som leverer i Follo, slik de sto på nettsidene deres 21. desember 2026.
 
 ## Pris per sekk og levering
 
@@ -18,11 +18,11 @@ Prisen på ved består av tre deler: **sekkprisen**, **hjemlevering** og eventue
 | Follo Bjørkeved (oss) | 89 kr | 499 kr | **1 389 kr** | **2 279 kr** |
 | Follo Vedservice, Vestby | 135 kr | 400 kr | 1 750 kr | 3 100 kr |
 | Riiser bjørkeved | 130 kr | ikke oppgitt | 1 300 kr + frakt | 2 600 kr + frakt |
-| Ved24 (Kolbotn/Oppegård) | 89 kr | etter område | 890 kr + frakt | 1 780 kr + frakt |
+| Ved24 (Kolbotn/Oppegård) | 94 kr | etter område | 940 kr + frakt | 1 880 kr + frakt |
 | Berger Gård, Nesodden | 89 kr | ikke oppgitt | 890 kr + frakt | 1 780 kr + frakt |
 | Empo, Ski (60 L sekk) | 130 kr | 350 kr | utsolgt | utsolgt |
 
-Prisene er hentet fra selgernes egne nettsider og kan ha endret seg. Ved24 økte sekkprisen fra 86 til 89 kr mellom 25. september og 12. oktober. Ved24 kjører bare hjem, og 14. desember var de tomme for vanlige 1000-liters sekker (de hadde storsekk i 2. sortering). Vedslottet var fortsatt utsolgt for bjørkeved, og Empo hadde stengt nettbutikken («Butikken er stengt»). Berger Gård hadde 40-liters sekker og storsekk på 1000 liter på lager 14. desember.
+Prisene er hentet fra selgernes egne nettsider og kan ha endret seg. Ved24 økte sekkprisen fra 86 til 89 kr mellom 25. september og 12. oktober, og til 94 kr innen 21. desember. Ved24 kjører bare hjem, og 21. desember var de tomme for vanlige 1000-liters sekker (de hadde storsekk i 2. sortering). Vedslottet var fortsatt utsolgt for bjørkeved, og Empo hadde stengt nettbutikken («Butikken er stengt»). Berger Gård hadde 40-liters sekker og storsekk på 1000 liter på lager 21. desember.
 
 **Hva tabellen viser:** Lav sekkpris betyr mest når du kjøper mange sekker. Med 89 kr per sekk og 499 kr i levering er vi billigst totalt fra 3 sekker og oppover sammenlignet med selgere som tar 135 kr per sekk og 400 kr i levering.
 
@@ -61,7 +61,7 @@ Vil du sammenligne med resten av landet? Se [Sekkprisindeksen 2026](/vedpris/), 
 
 ## Kilder
 
-- [Follo Vedservice](https://fjv.no), [Empo](https://nettbutikk.empo.no), [Berger Gård](https://berger-gaard.no/vedsalg/), [Ved24](https://www.ved24.no/), [Riiser bjørkeved (Vednett)](https://www.vednett.no/vedselger/riiser-bjorkeved), [Vedslottet](https://vedslottet.no/products/bjorkeved-i-sekk) – lest 14.12.2026
+- [Follo Vedservice](https://fjv.no), [Empo](https://nettbutikk.empo.no), [Berger Gård](https://berger-gaard.no/vedsalg/), [Ved24](https://www.ved24.no/), [Riiser bjørkeved (Vednett)](https://www.vednett.no/vedselger/riiser-bjorkeved), [Vedslottet](https://vedslottet.no/products/bjorkeved-i-sekk) – lest 21.12.2026
 - [Byggmax](https://www.byggmax.no/ved-p4557), [Felleskjøpet](https://www.felleskjopet.no/produkt/hjem-og-fritid/fyring-og-oppvarming/ved-og-pellets/bjoerkeved-norsk-40-l-50313621_BASE)
 - Dinside, januar 2026: [Tatt helt av](https://dinside.dagbladet.no/bolig/tatt-helt-av/84057699)
 - Norsk Skogbruk: [Hvor går prisene på ved?](https://www.norsk-skogbruk.no/debatt/hvor-gar-prisene-pa-ved/111510)
