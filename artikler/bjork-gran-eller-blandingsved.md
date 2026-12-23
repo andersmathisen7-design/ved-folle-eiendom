@@ -1,5 +1,5 @@
 ---
-title: Bjørk, gran eller blandingsved – hva bør du velge?
+title: Bjørk, gran eller blandingsved – hva er best?
 description: Per kilo gir alle treslag nesten like mye varme. Per sekk gir bjørk mest, fordi den er tyngst. Se tallene fra NIBIO og Norsk Ved.
 date: 2026-09-25
 order: 7

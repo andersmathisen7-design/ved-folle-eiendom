@@ -1,5 +1,5 @@
 ---
-title: Vedovnen ryker inn – vanlige årsaker og hva du gjør
+title: Vedovnen ryker inn – årsaker og hva du gjør
 description: Ryker det inn fra ovnen? Ofte er det kjøkkenviften, for lite luft eller fuktig ved. Slik får du bedre trekk, med råd fra FHI og DSB.
 date: 2026-10-26
 order: 7
