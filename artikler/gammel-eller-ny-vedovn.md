@@ -1,5 +1,5 @@
 ---
-title: Gammel eller ny vedovn – hvor mye ved og røyk sparer du?
+title: Gammel eller ny vedovn – så mye ved sparer du
 description: En ovn fra etter 1998 får ut ca. 75 % av energien i veden, en gammel bare ca. 50 % (SSB). Se hva det betyr for vedforbruk, utslipp og regler i Follo.
 date: 2026-10-12
 order: 9
