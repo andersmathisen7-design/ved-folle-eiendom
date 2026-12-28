@@ -3,6 +3,7 @@
 Kjøres lokalt på PC-en, aldri i GitHub Actions.
 
 ```bash
+python3 tests/pris.test.py            # byggingen tar prisen fra appen (falsk app), og bruker config.py når appen ikke svarer
 python3 build.py                      # tests/bestilling.test.js tester det ferdige nettstedet i public/
 node tests/kalender.test.js           # e-posten det gamle kalenderskriptet lager (Node, uten Google; nettsiden bruker det ikke lenger)
 node tests/bestilling.test.js         # bestillingsskjemaet i Chromium, med appen og GoatCounter mocket

@@ -60,7 +60,7 @@ async function mockApp(ctx, opts) {
     const req = route.request(), url = new URL(req.url());
     const svar = (status, j) => route.fulfill({ status, headers: CORS, contentType: "application/json", body: JSON.stringify(j) });
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
-    if (url.pathname === "/api/oppsett") { seen.oppsett++; return svar(200, OPPSETT); }
+    if (url.pathname === "/api/oppsett") { seen.oppsett++; return svar(200, opts.oppsett || OPPSETT); }
     if (url.pathname === "/api/leveringsdager") {
       if (!url.searchParams.get("adresse")) return svar(200, { ok: true, dager: DAGER.map((d) => ({ dato: d, ledig: null })) });
       seen.dager.push(url.search);
@@ -90,6 +90,14 @@ async function mockApp(ctx, opts) {
   await ctx.route(/formsubmit\.co|script\.google/, (r) => { seen.gammel = true; return r.abort(); });
   return seen;
 }
+
+// Appen med andre priser enn dem siden ble bygget med: 123 kr sekken, 599 kr levering, 14 kr bæring utendørs 0–15 m.
+const NY_PRIS = JSON.parse(JSON.stringify(OPPSETT));
+NY_PRIS.varer[0].pris_ore = 12300;
+NY_PRIS.levering.gebyr_ore = 59900;
+NY_PRIS.levering.tillegg[0].pris_ore = 1400;
+const tekst = (page, sel) => page.$eval(sel, (el) => el.textContent.replace(/\s+/g, " ").trim());
+const tallet = (t) => parseInt(String(t).replace(/[^0-9]/g, ""), 10);
 
 const events = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("__events") || "[]"));
 
@@ -204,6 +212,36 @@ const tests = [
     assert.strictEqual(seen.bestill[1].dato, DAGER[2]);
     await ctx.close();
   }],
+  ["Utsolgt i appen: siden sier det med en gang, knappene går til telefonen, og ingen bestilling sendes", async (b) => {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 800 } }), page = await ctx.newPage();
+    const UTSOLGT = JSON.parse(JSON.stringify(OPPSETT));
+    UTSOLGT.varer[0].utsolgt = true;
+    const seen = await mockApp(ctx, { oppsett: UTSOLGT });
+    await page.goto(BASE + "/ved-as/");
+    await page.waitForSelector("#order-form .utsolgt-melding", { timeout: 5000 });
+    assert.ok(/utsolgt/i.test(await tekst(page, "#order-form .utsolgt-melding")));
+    assert.ok(/48 99 39 00/.test(await tekst(page, "#order-form .utsolgt-melding")));
+    assert.ok(await page.$eval("#order-form button[type=submit]", (x) => x.disabled), "Send-knappen kan trykkes");
+    assert.ok(/^tel:/.test(await page.$eval(".sticky-cta", (a) => a.getAttribute("href"))), "knappen nederst går ikke til telefonen");
+    assert.ok(/Utsolgt/.test(await tekst(page, ".sticky-cta")));
+    await page.$eval("#order-form", (f) => f.requestSubmit());
+    await page.waitForTimeout(300);
+    assert.strictEqual(seen.bestill.length, 0);
+    assert.ok(/utsolgt/i.test(await tekst(page, "#form-msg")));
+    await ctx.close();
+  }],
+  ["409 utsolgt (varen gikk tom mens siden var åpen): «utsolgt», ikke «dagen ble full», og dagen står ledig", async (b) => {
+    const ctx = await b.newContext(), page = await ctx.newPage();
+    await mockApp(ctx, { bestill: () => [409, { ok: false, feil: ["utsolgt: Bjørkeved 40 L"] }] });
+    await fyllUt(page, {});
+    await page.click("#f-dager button:not([disabled])");
+    const dato = await page.$eval("#f-leveringsdag", (el) => el.value);
+    const feil = await send(page);
+    assert.ok(/utsolgt/i.test(feil) && !/full/.test(feil), feil);
+    assert.strictEqual(await page.$eval("#f-leveringsdag", (el) => el.value), dato);
+    assert.ok(await page.$eval("#order-form button[type=submit]", (x) => x.disabled));
+    await ctx.close();
+  }],
   ["Appen er nede: feilmelding med telefonnummeret, ingen takkeside", async (b) => {
     const ctx = await b.newContext(), page = await ctx.newPage();
     await mockApp(ctx, { bestill: "nede" });
@@ -281,6 +319,55 @@ const tests = [
     assert.ok(!(await page.$eval("#order-form button[type=submit]", (el) => el.disabled)), "knappen er låst");
     assert.ok((await events(page)).some((e) => e.startsWith("order_error:js ")));
     await ctx.close();
+  }],
+  ["Prisen i skjemaet kommer fra appen: sekk, bæring og levering regnes med prisene i /api/oppsett, også på takkesiden", async (b) => {
+    const ctx = await b.newContext(), page = await ctx.newPage();
+    const seen = await mockApp(ctx, { oppsett: NY_PRIS });
+    await fyllUt(page, { antall: 10, baering: "ute-15" });
+    await page.waitForFunction(() => /123/.test(document.querySelector("#s-ved").textContent), null, { timeout: 5000 });
+    assert.strictEqual(await tekst(page, "#s-ved"), "10 × 123 kr = 1 230 kr");
+    assert.strictEqual(await tekst(page, "#s-baering"), "10 × 14 kr = 140 kr");
+    assert.strictEqual(tallet(await tekst(page, "#s-total")), 1230 + 140 + 599);
+    assert.strictEqual(tallet(await tekst(page, "#s-btn-total")), 1969);
+    assert.ok(/\+14 kr\/sekk/.test(await tekst(page, '#f-baering option[value="ute-15"]')), "bæringen i lista har ikke prisen fra appen");
+    await page.click("#f-dager button:not([disabled])");
+    assert.strictEqual(await send(page), "");
+    assert.strictEqual(seen.bestill.length, 1);
+    const takk = await tekst(page, "#takk-summary");
+    assert.ok(/Beregnet: 1 969 kr/.test(takk), takk);
+    await ctx.close();
+  }],
+  ["Vedkalkulatoren i artikkelen og widgeten bruker prisen fra appen", async (b) => {
+    const ctx = await b.newContext();
+    await mockApp(ctx, { oppsett: NY_PRIS });
+    for (const side of ["/artikler/hvor-mye-ved-trenger-jeg/", "/widget/vedkalkulator/"]) {
+      const page = await ctx.newPage();
+      await page.goto(BASE + side);
+      await page.waitForFunction(() => document.querySelector("#k-pris").textContent !== "–", null, { timeout: 5000 });
+      await page.waitForTimeout(500);
+      const sekker = tallet(await tekst(page, "#k-sekker")), pris = tallet(await tekst(page, "#k-pris"));
+      assert.strictEqual(pris, sekker * 123 + 599, side + ": " + sekker + " sekker gir " + pris);
+      await page.close();
+    }
+    await ctx.close();
+  }],
+  ["Appen svarer ikke: kalkulatoren og skjemaet bruker prisen fra byggingen (aldri 0)", async (b) => {
+    const fs = require("fs");
+    const bygget = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "pris.json"), "utf8")).pris;
+    const ctx = await b.newContext(), page = await ctx.newPage();
+    await ctx.route("**/gc.zgo.at/**", (r) => r.abort());
+    await ctx.route(APP, (r) => r.abort("failed"));
+    await page.goto(BASE + "/artikler/hvor-mye-ved-trenger-jeg/");
+    await page.waitForTimeout(500);
+    const sekker = tallet(await tekst(page, "#k-sekker")), pris = tallet(await tekst(page, "#k-pris"));
+    await page.goto(BASE + "/ved-as/");
+    await page.fill("#f-antall", "10");
+    await page.waitForTimeout(300);
+    const ved = await tekst(page, "#s-ved");
+    await ctx.close();
+    assert.ok(bygget > 0, "pris.json mangler pris");
+    assert.strictEqual(pris, sekker * bygget + 499);
+    assert.strictEqual(ved, "10 × " + bygget + " kr = " + (10 * bygget).toLocaleString("nb-NO").replace(/\s/g, " ") + " kr");
   }],
   ["/admin/ sender videre til appens admin, og ingen side nevner FormSubmit eller Google-regnearket", async () => {
     const fs = require("fs");

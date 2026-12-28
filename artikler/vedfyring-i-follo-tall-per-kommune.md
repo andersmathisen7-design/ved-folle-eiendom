@@ -1,6 +1,6 @@
 ---
 title: Vedfyring i Follo – tall for alle kommunene
-description: Rundt 34 000 husstander i Follo fyrer med ved og brenner ca. 1,6 millioner vedsekker i året. Se tallene for Ås, Nordre Follo, Nesodden, Vestby, Frogn og Enebakk.
+description: Rundt 34 000 husstander i Follo fyrer med ved, og de brenner ca. 1,6 millioner vedsekker i året. Se tallene for hver kommune.
 date: 2026-09-25
 order: 11
 kort: Follo har ca. 157 000 innbyggere og 67 000 husstander. Regner vi med Akershus-snittet fra SSB – 51 prosent av husstandene fyrer med ved, og de brenner 655 kg i året – fyrer rundt 34 000 husstander i Follo med ved, og de bruker ca. 1,6 millioner 40-liters sekker i året. Andelen eneboliger varierer fra 36 prosent i Nordre Follo til 68 prosent i Enebakk.

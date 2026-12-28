@@ -170,6 +170,8 @@ p { margin: 0 0 1em; }
 .form-msg { margin: 10px 0 0; font-weight: 600; }
 .form-msg.err { color: #b0301f; }
 .form-msg.ok { color: var(--green-2); }
+.utsolgt-melding { margin: 0 0 18px; padding: 12px 14px; border-radius: 10px; background: #fbeae7; color: #b0301f; font-weight: 600; }
+.utsolgt-melding a { color: inherit; }
 .form button[disabled] { opacity: .6; cursor: progress; }
 
 /* areas */
