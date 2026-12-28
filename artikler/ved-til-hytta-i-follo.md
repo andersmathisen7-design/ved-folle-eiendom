@@ -1,5 +1,5 @@
 ---
-title: Ved til hytta i Follo – Drøbak, Son, Hvitsten og Nesodden
+title: Ved til hytta i Follo – Drøbak, Son og Nesodden
 description: Follo har nesten 7 900 hytter, de fleste langs Oslofjorden i Frogn, Vestby og Nesodden. Slik får du ved levert og lagret på hytta.
 date: 2026-09-25
 order: 13

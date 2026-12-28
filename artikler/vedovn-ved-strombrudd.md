@@ -1,5 +1,5 @@
 ---
-title: Vedovn ved strømbrudd – hvor mye ved trenger du for en uke?
+title: Vedovn ved strømbrudd – så mye ved trenger du
 description: DSB anbefaler at du kan klare deg selv i en uke, også uten strøm. Slik bruker du vedovnen i et strømbrudd, og så mye ved trenger du.
 date: 2026-09-28
 order: 9
