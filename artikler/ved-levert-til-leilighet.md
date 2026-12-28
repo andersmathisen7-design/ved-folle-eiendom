@@ -27,7 +27,7 @@ Bæringen koster et tillegg **per sekk**, avhengig av hvor langt og hvor høyt v
 | Til 5. etasje | 34 kr |
 | Til 6. etasje | 36 kr |
 
-Eksempel: 20 sekker til 3. etasje koster 20 × 89 + 20 × 24 i bæring + 499 i hjemlevering = **2 759 kr**.
+Eksempel: 20 sekker til 3. etasje koster 20 × {pris} + 20 × 24 i bæring + {levering} i hjemlevering = **{20*pris+20*24+levering} kr**.
 
 ## Slik lagrer du ved i leilighet
 

@@ -9,13 +9,13 @@ faq: Hva er vanlig pris på en sekk bjørkeved? || Høsten 2026 lå 40-liters se
 faq: Hva koster det å få ved levert? || Hjemlevering koster typisk 350–499 kr per bestilling i Follo. Noen tar i tillegg betalt for å bære veden inn, fra ca. 8 kr per sekk eller et fast tillegg per bestilling.
 faq: Er det billigere å hente ved selv? || Sekkprisen er ofte litt lavere i byggevarehus, men du må frakte og bære selv. En 40-liters sekk veier ca. 14 kg, så 20 sekker er nesten 300 kg.
 ---
-Prisen på ved består av tre deler: **sekkprisen**, **hjemlevering** og eventuelt **bæring**. Det er totalen som teller. Vi gikk gjennom prisene hos selgere som leverer i Follo, slik de sto på nettsidene deres 9. november 2026.
+Prisen på ved består av tre deler: **sekkprisen**, **hjemlevering** og eventuelt **bæring**. Det er totalen som teller. Vi gikk gjennom prisene hos selgere som leverer i Follo, slik de sto på nettsidene deres 16. november 2026.
 
 ## Pris per sekk og levering
 
 | Selger | 40 L sekk | Levering | 10 sekker levert | 20 sekker levert |
 |---|---|---|---|---|
-| Follo Bjørkeved (oss) | 89 kr | 499 kr | **1 389 kr** | **2 279 kr** |
+| Follo Bjørkeved (oss) | {pris} kr | {levering} kr | **{pris*10+levering} kr** | **{pris*20+levering} kr** |
 | Follo Vedservice, Vestby | 135 kr | 400 kr | 1 750 kr | 3 100 kr |
 | Riiser bjørkeved | 130 kr | ikke oppgitt | 1 300 kr + frakt | 2 600 kr + frakt |
 | Ved24 (Kolbotn/Oppegård) | 89 kr | etter område | 890 kr + frakt | 1 780 kr + frakt |
@@ -24,7 +24,7 @@ Prisen på ved består av tre deler: **sekkprisen**, **hjemlevering** og eventue
 
 Prisene er hentet fra selgernes egne nettsider og kan ha endret seg. Ved24 økte sekkprisen fra 86 til 89 kr mellom 25. september og 12. oktober. De skriver at de er «snart tomme» og bare kjører hjem. Empo og Vedslottet var utsolgt for bjørkeved. Berger Gård hadde igjen både 40-liters sekker og storsekk (1000 liter) på lager 23. november. Ved24s nettside kunne vi ikke lese 23. november, så tallene deres er fra 9. november.
 
-**Hva tabellen viser:** Lav sekkpris betyr mest når du kjøper mange sekker. Med 89 kr per sekk og 499 kr i levering er vi billigst totalt fra 3 sekker og oppover sammenlignet med selgere som tar 135 kr per sekk og 400 kr i levering.
+**Hva tabellen viser:** Lav sekkpris betyr mest når du kjøper mange sekker. Med {pris} kr per sekk og {levering} kr i levering er vi billigst totalt fra {(levering-400)//(135-pris)+1} sekker og oppover sammenlignet med selgere som tar 135 kr per sekk og 400 kr i levering.
 
 ## Hente selv i butikk
 
@@ -49,7 +49,7 @@ Veden er dyrest om høsten, når alle vil fylle vedboden. Norsk Skogbruk skrev a
 
 | | Pris |
 |---|---|
-| Bjørkeved, 40 L sekk (ca. 14 kg) | 89 kr |
+| Bjørkeved, 40 L sekk (ca. 14 kg) | {pris} kr |
 | Hjemlevering i hele Follo | 499 kr per bestilling |
 | Bæring (utendørs, garasje, kjeller eller opp til 6. etasje) | 12–36 kr per sekk |
 

@@ -4,10 +4,11 @@
   var EVENT_NAMES = {
     click_tel: "Trykket på telefonnummer", begin_checkout: "Begynte på bestilling",
     generate_lead: "Bestilling sendt", order_error: "Feil ved sending av bestilling", order_retry_ok: "Bestillingen kom fram på forsøk",
-    bestilt_via: "Bestillingen gikk via",
+    bestilt_via: "Bestillingen gikk via", utsolgt_vist: "Så at veden er utsolgt",
     purchase_lead_view: "Så takkesiden", article_cta: "Klikket bestill i artikkel",
     calculator_to_order: "Brukte vedkalkulatoren", price_check: "Sjekket pris i skjemaet",
-    form_invalid: "Trykket Send, men et felt manglet",
+    form_invalid: "Trykket Send, men et felt manglet", kontakt_utfylt: "Fylte ut navn, telefon og e-post",
+    send_trykket: "Trykket Send bestilling",
     antall_valgt: "Endret antall sekker til", bestilt_antall: "Bestilte antall sekker",
     dag_valgt: "Valgte leveringsdag",
     hyppighet_valgt: "Valgte hvor ofte", bestilt_hyppighet: "Bestilte med hyppighet",
@@ -30,6 +31,87 @@
     return String(t).replace(/^\s*./, function (c) { return c.toUpperCase(); })
       .replace(/;\s*(.)/g, function (_, c) { return ". " + c.toUpperCase(); }).replace(/\.?\s*$/, ".");
   };
+
+  // Appen Nettsideferdig (S.app) tar imot bestillingen og bestemmer leveringsdagene. Kall med tidsgrense; gir {status, j}.
+  var APP = S.app || "";
+  function api(sti, opts, ms) {
+    opts = opts || {};
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms || 15000) : null;
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(APP + sti, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { clearTimeout(timer); return { status: r.status, j: j || {} }; });
+    }, function (err) {
+      clearTimeout(timer);
+      throw (err && err.name === "AbortError") ? new Error("Tidsavbrudd " + Math.round((ms || 15000) / 1000) + " s") : err;
+    });
+  }
+  // Varen, tilleggene og fast levering fra appen (GET /api/oppsett), hentet én gang.
+  var oppsett = null, oppsettP = null;
+  function loadOppsett() {
+    if (oppsett) return Promise.resolve(oppsett);
+    if (!oppsettP) oppsettP = api("/api/oppsett").then(function (r) {
+      if (r.status !== 200 || !r.j.varer) throw new Error("Oppsett " + r.status);
+      oppsett = r.j;
+      try { brukPriser(oppsett); } catch (e) {} // en feil her skal aldri stoppe bestillingen
+      try { brukUtsolgt(oppsett); } catch (e) {}
+      return oppsett;
+    }).catch(function (e) { oppsettP = null; throw e; });
+    return oppsettP;
+  }
+  var lik = function (a, b) { return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase(); };
+  function varen(o) { return (o.varer || []).filter(function (x) { return lik(x.navn, S.appVare); })[0]; }
+  function vareId(o) {
+    var v = varen(o);
+    if (!v) throw new Error("Fant ikke varen " + S.appVare);
+    return v.id;
+  }
+  // Prisene i appen gjelder. Prisen på sekken, hjemleveringen og bæringen (tillegg med samme navn som i
+  // CARRY_OPTIONS) erstatter tallene fra byggingen så snart /api/oppsett har svart, og summene regnes på nytt.
+  // Til da vises tallene fra byggingen (som også kommer fra appen, se apppris.py).
+  var kr = function (ore) { return typeof ore === "number" && isFinite(ore) && ore >= 0 ? Math.round(ore) / 100 : null; };
+  var naarPris = [];
+  function brukPriser(o) {
+    var v = varen(o), p = v && kr(v.pris_ore), lev = o.levering || {}, g = kr(lev.gebyr_ore);
+    if (p > 0) S.price = p;
+    if (g != null) S.deliveryFee = g;
+    document.querySelectorAll("#f-baering option").forEach(function (op) {
+      var label = (S.carry || {})[op.value];
+      if (!label || op.value === "ingen") return;
+      var t = (lev.tillegg || []).filter(function (x) { return lik(x.navn, label) && (!x.per || x.per === "enhet"); })[0], f = t && kr(t.pris_ore);
+      if (f == null) return;
+      op.dataset.fee = String(f);
+      op.textContent = label + (f ? " (+" + f.toLocaleString("nb-NO") + " kr/sekk)" : "");
+    });
+    naarPris.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+
+  // Utsolgt i appen (lageret er 0, Oppsett → Varer): siden sier det med en gang, i stedet for at kunden fyller ut
+  // alt og får en feil når bestillingen sendes. Knappene peker til telefonen, og skjemaet sender ingenting.
+  var utsolgt = false;
+  function utsolgtHtml() {
+    var t = String(S.phone || "");
+    return "Bjørkeveden er utsolgt akkurat nå. Ring oss på <a href=\"tel:" + t.replace(/\s/g, "") + "\" data-track=\"tel\">" + t +
+      "</a>, så sier vi fra når vi har mer.";
+  }
+  function brukUtsolgt(o) {
+    var v = varen(o);
+    if (!v || v.utsolgt !== true || utsolgt) return;
+    utsolgt = true;
+    document.documentElement.classList.add("utsolgt");
+    document.querySelectorAll('a.btn[href="#bestill"]:not(.sticky-cta)').forEach(function (a) { a.textContent = "Utsolgt akkurat nå"; });
+    var c = document.querySelector(".sticky-cta");
+    if (c) { c.textContent = "Utsolgt – ring oss " + (S.phone || ""); c.setAttribute("href", "tel:" + String(S.phone || "").replace(/\s/g, "")); }
+    var f = document.getElementById("order-form");
+    if (f) {
+      var m = document.createElement("p");
+      m.className = "utsolgt-melding"; m.setAttribute("role", "status"); m.innerHTML = utsolgtHtml();
+      f.insertBefore(m, f.firstChild);
+      var b = f.querySelector('button[type="submit"]');
+      if (b) { b.disabled = true; var l = b.querySelector(".btn-label"); if (l) l.textContent = "Utsolgt"; }
+    }
+    track("utsolgt_vist");
+  }
 
   document.querySelectorAll('[data-track="tel"]').forEach(function (a) {
     a.addEventListener("click", function () { track("click_tel"); });
@@ -81,6 +163,7 @@
       return sacks;
     };
     kb.addEventListener("change", kcalc); km.addEventListener("change", kcalc); kcalc();
+    naarPris.push(kcalc);
     document.getElementById("k-bestill").addEventListener("click", function () {
       var n = kcalc(), q = document.getElementById("f-antall");
       if (q) { q.value = n; q.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -90,6 +173,9 @@
   document.querySelectorAll('[data-track="article_cta"]').forEach(function (a) {
     a.addEventListener("click", function () { track("article_cta"); });
   });
+
+  // Henter prisene fra appen med en gang (også på sider med bare kalkulatoren).
+  if (APP && (form || kb)) loadOppsett().catch(function () {});
 
   if (!form) return;
 
@@ -106,7 +192,7 @@
     var fee = parseInt(carry.options[carry.selectedIndex].dataset.fee, 10) || 0;
     var wood = n * S.price, carryTotal = n * fee; // bæring er per sekk
     var total = wood + carryTotal + (S.deliveryFee || 0);
-    document.getElementById("s-ved").textContent = n + " × " + S.price + " kr = " + fmt(wood);
+    document.getElementById("s-ved").textContent = n + " × " + fmt(S.price) + " = " + fmt(wood);
     document.getElementById("s-baering").textContent = fee ? n + " × " + fee + " kr = " + fmt(carryTotal) : "–";
     document.getElementById("s-total").textContent = fmt(total);
     document.getElementById("s-qty").textContent = n + " sekker = " + fmt(wood) + (S.kg ? " (ca. " + (n * S.kg).toLocaleString("nb-NO") + " kg)" : "");
@@ -180,37 +266,16 @@
     if (e.target === freq) track("hyppighet_valgt:" + freqKey());
   });
   calc();
+  naarPris.push(calc);
 
-  // Appen Nettsideferdig (S.app) tar imot bestillingen og bestemmer leveringsdagene. Kall med tidsgrense; gir {status, j}.
-  var APP = S.app || "";
-  function api(sti, opts, ms) {
-    opts = opts || {};
-    var ctl = typeof AbortController === "function" ? new AbortController() : null;
-    var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms || 15000) : null;
-    if (ctl) opts.signal = ctl.signal;
-    return fetch(APP + sti, opts).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { clearTimeout(timer); return { status: r.status, j: j || {} }; });
-    }, function (err) {
-      clearTimeout(timer);
-      throw (err && err.name === "AbortError") ? new Error("Tidsavbrudd " + Math.round((ms || 15000) / 1000) + " s") : err;
-    });
-  }
-  // Varen, tilleggene og fast levering fra appen (GET /api/oppsett), hentet én gang.
-  var oppsett = null, oppsettP = null;
-  function loadOppsett() {
-    if (oppsett) return Promise.resolve(oppsett);
-    if (!oppsettP) oppsettP = api("/api/oppsett").then(function (r) {
-      if (r.status !== 200 || !r.j.varer) throw new Error("Oppsett " + r.status);
-      oppsett = r.j; return oppsett;
-    }).catch(function (e) { oppsettP = null; throw e; });
-    return oppsettP;
-  }
-  var lik = function (a, b) { return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase(); };
-  function vareId(o) {
-    var v = (o.varer || []).filter(function (x) { return lik(x.navn, S.appVare); })[0];
-    if (!v) throw new Error("Fant ikke varen " + S.appVare);
-    return v.id;
-  }
+  // Navn, telefon og e-post fylt ut (én gang): skiller «stoppet før kontaktinfo» fra «stoppet før Send».
+  var kontaktTalt = false;
+  form.addEventListener("change", function () {
+    if (kontaktTalt) return;
+    var fylt = ["#f-navn", "#f-tlf", "#f-epost"].every(function (id) { var el = form.querySelector(id); return el && el.value.trim(); });
+    if (fylt) { kontaktTalt = true; track("kontakt_utfylt"); }
+  });
+
   // Bæringen er et tillegg i appen med samme navn som teksten i CARRY_OPTIONS. «ingen» er ingen tillegg.
   // Finnes ikke tillegget, sendes bestillingen uten, og bæringen står i meldingen (carryNote).
   function tillegg(o) {
@@ -281,10 +346,17 @@
     if (ledig && ledig.addr === addrQuery()) return ledig.days[k] === true;
     return true;
   }
+  // Adressen appen fant (Kartverket), så kunden ser at det er riktig sted før bestillingen sendes.
+  var adrFunnet = form.querySelector("#f-adr-funnet");
+  function visAdresse(t) {
+    if (!adrFunnet) return;
+    adrFunnet.textContent = t ? "Vi leverer til: " + t : "";
+    adrFunnet.hidden = !t;
+  }
   var ledigTimer = null;
   function checkLedig(force) {
     clearTimeout(ledigTimer);
-    if (addr.value.trim().length < 5 || !sacks()) { if (ledig) { ledig = null; renderDays(); } return; }
+    if (addr.value.trim().length < 5 || !sacks()) { visAdresse(""); if (ledig) { ledig = null; renderDays(); } return; }
     ledigTimer = setTimeout(function () {
       var key = ledigKey(), q = addrQuery();
       if (!force && ledig && ledig.key === key) return;
@@ -298,10 +370,12 @@
           var days = {};
           r.j.dager.forEach(function (d) { days[d.dato] = d.ledig === true; });
           ledig = { key: key, addr: q, list: r.j.dager.map(function (d) { return d.dato; }), days: days, adresse: r.j.adresse || q };
+          visAdresse(r.j.adresse || "");
           if (dayMsg.dataset.addr) { delete dayMsg.dataset.addr; dayMsg.textContent = ""; }
         } else if (r.status === 400) {
           // Ukjent adresse eller for langt unna: ingen dager kan velges før adressen er rettet.
           ledig = { key: key, addr: q, list: deliveryDays(), days: {}, adresse: q, feil: true };
+          visAdresse("");
           dayMsg.dataset.addr = "1";
           dayMsg.innerHTML = "";
           dayMsg.appendChild(document.createTextNode(setning((r.j.feil || [])[0] || "Fant ikke adressen") + " "));
@@ -374,7 +448,6 @@
       renderDays();
     }
   }).catch(function () {});
-  if (APP) loadOppsett().catch(function () {});
   ["input", "change"].forEach(function (t) {
     form.addEventListener(t, function (e) {
       if (e.target === qty || e.target === carry || e.target === area || e.target === addr) { renderDays(); checkLedig(); }
@@ -418,11 +491,13 @@
 
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
+    track("send_trykket");
     try { send(); } catch (err) { uventet(err); }
   });
   function send() {
     msg.className = "form-msg"; msg.textContent = "";
     if (form._honey && form._honey.value) return;
+    if (utsolgt) { msg.className = "form-msg err"; msg.innerHTML = utsolgtHtml(); return; }
     if (!validate()) {
       msg.className = "form-msg err";
       msg.textContent = "Fyll inn feltene som er markert med rødt.";
@@ -443,6 +518,7 @@
     setBtn(true);
 
     loadOppsett().then(function (o) {
+      total = calc(); // med prisene fra appen, så takkesiden viser samme sum som bekreftelsen
       var t = tillegg(o), fu = fastUker(o), melding = [];
       // Vedabonnement uten fast levering i appen: hyppigheten står først i meldingen, så eieren ser den.
       if (repeat && !fu) melding.push("Vedabonnement: " + data["Hyppighet"].toLowerCase() + ".");
@@ -461,6 +537,14 @@
       if (r.status === 200 && r.j.ok) { track("bestilt_via:app"); done(data, total); return; }
       setBtn(false);
       var feil = (r.j.feil || [])[0] || ("Feil " + r.status);
+      if (r.status === 409 && /utsolgt/i.test(feil)) {
+        // Varen ble utsolgt mens siden var åpen: ingen ny dag hjelper.
+        brukUtsolgt({ varer: [{ navn: S.appVare, utsolgt: true }] });
+        msg.className = "form-msg err";
+        msg.innerHTML = utsolgtHtml();
+        track("order_error:utsolgt");
+        return;
+      }
       if (r.status === 409) {
         // Dagen ble full (eller kan ikke velges lenger): kunden velger en annen dag og sender igjen.
         full[dato] = true;

@@ -26,7 +26,15 @@ Andre SEO-grep:
 
 ## Endre priser eller tekst
 
-Alt ligger i **`config.py`**, blant annet pris, bæringstillegg, leveringsgebyr, områder, FAQ og e-postadresse. Bygg siden på nytt etter endringer:
+**Prisen på en sekk endres i appen**, ikke her: Nettsideferdig → Oppsett → Varer → «Bjørkeved 40 L». Hele siden følger etter av seg selv:
+
+- Bestillingsskjemaet og vedkalkulatorene henter prisen (og leveringen og bæringen) fra appen (`GET /api/oppsett`) når siden åpnes, så summen kunden ser, er den samme som i bekreftelsen fra appen.
+- Byggingen (`build.py`) henter prisen fra appen og bruker den i all tekst, JSON-LD, llms.txt, CSV-en til Sekkprisindeksen og artiklene. Svarer ikke appen, brukes `PRODUCT["price"]` i `config.py` som reserve. Byggingen stopper heller enn å publisere 0. Prisen siden er bygget med, står i `/pris.json`.
+- Workflowen «Sjekk prisen i appen» (`.github/workflows/pris.yml`) ser etter hver 30. minutt. Er prisen i appen en annen enn i `/pris.json`, starter den «Publiser nettsiden». Det tar altså opptil ca. en halvtime før teksten på siden har den nye prisen. Ingen commit lages.
+- I artiklene skrives vår egen pris aldri som tall, men som plassholder: `{pris}`, `{pris*10+levering}`, `{pris*47 ~10}` (avrundet til nærmeste 10) eller `{pris/(14*4.3*0.75) ,2}` (2 desimaler). Se toppen av `artikler_build.py`. Konkurrentenes priser skrives som vanlige tall.
+- `python3 apppris.py` viser prisen i appen nå.
+
+Resten ligger i **`config.py`**, blant annet bæringstillegg, leveringsgebyr, områder, FAQ og e-postadresse. Bygg siden på nytt etter endringer:
 
 ```bash
 python3 build.py          # lager nettsiden i public/
@@ -42,7 +50,7 @@ Bestillingsskjemaet går til appen Nettsideferdig (`APP_URL` i `config.py`, http
 - Bestillingen sendes til `POST /api/bestill-levering` (bare ID-er og antall, ingen beløp; appen regner prisen og sender kunden bekreftelse på e-post). Er dagen blitt full (409), velger kunden en ny dag.
 - Varen heter «Bjørkeved 40 L» i appen (`APP_VARE`), og bæringen er tillegg med nøyaktig samme navn som i `CARRY_OPTIONS`. Vedabonnement sendes som fast levering (`fast_uker` 2, 4 eller 6).
 - Eiersiden (bestillinger, fulle dager, ferie) er appens admin. `/admin/` på nettsiden sender dit.
-- Prisene på siden står i `config.py`, men det er prisene i appen som gjelder. Endres de, endres begge.
+- Prisen på sekken kommer fra appen (se «Endre priser eller tekst»). Bæring og hjemlevering står også i `config.py` for teksten på siden; skjemaet regner summen med prisene i appen. Endres bæring eller levering i appen, bør `config.py` endres også.
 - `APP_URL=http://127.0.0.1:8790 python3 build.py` bygger mot en lokal (falsk) app.
 
 Svarer ikke appen, får kunden en feilmelding med telefonnummeret.

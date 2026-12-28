@@ -1,5 +1,5 @@
 ---
-title: Røykvarsler og slukkeutstyr – dette er kravene når du fyrer med ved
+title: Krav til røykvarsler og slukkeutstyr når du fyrer
 description: Alle boliger skal ha røykvarsler i hver etasje og slukkeutstyr. Se DSBs krav, hvor varslerne skal sitte, og hvor ofte du må sjekke utstyret.
 date: 2026-11-09
 order: 11
@@ -40,6 +40,7 @@ DSB anbefaler **optisk røykvarsler**. Boligbranner starter ofte som ulmebranner
 
 - **Aske** kan ulme i flere døgn. Bruk metallbøtte med lokk, og sett den ute. Se [aske fra vedovnen](/artikler/aske-fra-vedovnen/).
 - **Pipebrann** kommer ofte av fuktig ved og beksot. Se [feiing og brannsikkerhet i Follo](/artikler/feiing-og-brannsikkerhet-follo/) og [vedovnen ryker inn](/artikler/vedovnen-ryker-inn/).
+- **Levende lys:** Omtrent hver fjerde brann starter med åpen ild (DSB). Se [levende lys i jula](/artikler/levende-lys-og-brann/).
 - **Hytta** skal også ha røykvarsler i hver etasje. Test den når du kommer fram. Se [ved til hytta i Follo](/artikler/ved-til-hytta-i-follo/).
 
 ## Røykvarslerdagen 1. desember

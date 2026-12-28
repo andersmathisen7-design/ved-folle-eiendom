@@ -1,0 +1,41 @@
+name: Sjekk prisen i appen
+
+# Prisen på en sekk står i appen Nettsideferdig (Oppsett → Varer → «Bjørkeved 40 L»). Hver 30. minutt sammenligner
+# denne jobben prisen i appen med prisen den publiserte siden er bygget med (pris.json på gh-pages). Er de ulike,
+# starter den «Publiser nettsiden» (pages.yml), som bygger og publiserer siden på samme måte som ved en push.
+# Ingen commit: repoet endres ikke. Svarer ikke appen, gjøres ingenting (siden beholder prisen den har).
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: pris
+  cancel-in-progress: false
+
+jobs:
+  sjekk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prisen siden er publisert med
+        run: |
+          git fetch --depth 1 origin gh-pages && git show FETCH_HEAD:pris.json > publisert.json || echo '{}' > publisert.json
+          cat publisert.json
+      - name: Sammenlign med prisen i appen
+        id: pris
+        run: python3 apppris.py --endret publisert.json | tee -a "$GITHUB_OUTPUT"
+      - name: Bygg og publiser siden på nytt (pages.yml)
+        if: steps.pris.outputs.endret == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches" -f ref=main
+          echo "Prisen er endret i appen. «Publiser nettsiden» er startet."

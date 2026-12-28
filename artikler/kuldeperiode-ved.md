@@ -1,5 +1,5 @@
 ---
-title: Kuldeperiode – slik får du veden til å rekke og fyrer riktig
+title: Kuldeperiode – slik får du veden til å rekke
 description: Når det blir kaldt, kan etterspørselen etter ved doble seg på få uker. Slik sikrer du nok ved, fyrer riktig og tar hensyn til lufta i Follo.
 date: 2026-11-02
 order: 8
