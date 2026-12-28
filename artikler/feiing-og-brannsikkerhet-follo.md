@@ -48,6 +48,8 @@ Tegn på pipebrann er en brusende lyd fra pipa, gnister eller flammer ut av pipa
 2. **Ring 110.**
 3. Følg med på pipa og rommene rundt til brannvesenet kommer.
 
+Mer om hva du gjør, og hvordan du unngår det, står i [pipebrann](/artikler/pipebrann/).
+
 Den viktigste forebyggingen er tørr ved og riktig fyring. Våt ved gir mer sot og beksot i pipa. Se [er veden min tørr?](/artikler/er-veden-min-torr/) og [slik fyrer du riktig](/artikler/slik-fyrer-du-riktig/).
 
 ## Bål om sommeren

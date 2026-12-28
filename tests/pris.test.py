@@ -98,7 +98,7 @@ class Bygging(unittest.TestCase):
             self.assertIn("Follo Bjørkeved (oss)</td><td>123 kr</td><td>499 kr</td><td><strong>1 729 kr</strong></td>"
                           "<td><strong>2 959 kr</strong></td>", a)
             self.assertIn("billigst totalt fra 9 sekker", a)    # 123n + 499 < 135n + 400 når n ≥ 9
-            self.assertIn("Ved24 (Kolbotn/Oppegård)</td><td>89 kr", a)
+            self.assertIn("Ved24 (Kolbotn/Oppegård)</td><td>94 kr", a)
             self.assertIn("Berger Gård, Nesodden</td><td>89 kr", a)
             self.assertIn("= <strong>3 439 kr</strong>", les(out, "artikler/ved-levert-til-leilighet/index.html"))
             g = les(out, "artikler/gammel-eller-ny-vedovn/index.html")
