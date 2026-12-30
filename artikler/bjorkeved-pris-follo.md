@@ -39,7 +39,7 @@ Kilder: butikkenes nettsider og Dinside (januar 2026). Husk at du selv må frakt
 
 ## Hva med storsekk (1000 liter)?
 
-En storsekk med bjørkeved på 1000 liter koster 1 595–2 000 kr hos selgere i området, pluss frakt. Flere var utsolgt for storsekk i oktober. Det er et godt kjøp hvis du har vedbod og kan ta imot en pall. Veden må da stables og bæres inn av deg. Med 40-liters sekker kan vi sette veden rett i garasjen, i kjelleren eller opp trappa.
+En storsekk med bjørkeved på 1000 liter koster 1 595–2 000 kr hos selgere i området, pluss frakt. Flere var utsolgt for storsekk i oktober. Det er et godt kjøp hvis du har vedbod og kan ta imot en pall. Veden må da stables og bæres inn av deg. Med 40-liters sekker kan vi sette veden rett i garasjen, i kjelleren eller opp trappa. En storsekk tilsvarer 25 sekker, og en favn ca. 70. Se [favn, kubikk eller sekk – hvor mye ved får du?](/artikler/favn-kubikk-eller-sekk/)
 
 ## Hvorfor varierer prisen gjennom året?
 

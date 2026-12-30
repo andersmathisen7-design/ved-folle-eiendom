@@ -21,7 +21,7 @@ Statistisk sentralbyrå (SSB) måler hvor mye ved norske husholdninger brenner. 
 | **Ved per husstand** | **ca. 748 kg** | **ca. 655 kg** |
 | I 40-liters sekker à 14 kg | ca. 53 sekker | **ca. 47 sekker** |
 
-Kilde: SSB, tabell 09703. Sekk-tallet er regnet ut fra vekten på våre sekker (ca. 14 kg).
+Kilde: SSB, tabell 09703. Sekk-tallet er regnet ut fra vekten på våre sekker (ca. 14 kg). Kjøper du i favn, er 47 sekker rundt to tredjedeler av en favn. Se [favn, kubikk eller sekk](/artikler/favn-kubikk-eller-sekk/).
 
 Snittet skjuler store forskjeller. SSB har tidligere vist at en enebolig på gårdsbruk bruker rundt 6 500 kWh ved og pellets i året, mens en blokkleilighet bruker rundt 340 kWh. Har du en moderne vedovn som hovedoppvarming, ligger du langt over snittet. Tenner du peisen noen fredager, ligger du langt under.
 

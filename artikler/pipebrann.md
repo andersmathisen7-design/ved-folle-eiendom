@@ -1,5 +1,5 @@
 ---
-title: Pipebrann – slik unngår du det, og dette gjør du hvis det skjer
+title: Pipebrann – slik unngår du det, og hva du gjør
 description: Pipebrann kommer oftest av beksot fra fuktig ved og for lite trekk. Se DSBs råd om hvordan du unngår det, og hva du gjør hvis det brenner i pipa.
 date: 2026-11-30
 order: 15

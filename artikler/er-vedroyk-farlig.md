@@ -1,5 +1,5 @@
 ---
-title: Er vedrøyk farlig? Dette sier FHI – og slik fyrer du med minst røyk
+title: Er vedrøyk farlig? Dette sier FHI
 description: Vedrøyk inneholder fine partikler og kreftfremkallende stoffer (FHI). Les hvem som er mest utsatt, hvorfor kalde dager er verst i Follo, og hva du kan gjøre.
 date: 2026-11-16
 order: 12
