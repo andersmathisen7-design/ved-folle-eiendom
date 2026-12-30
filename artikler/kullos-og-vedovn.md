@@ -1,5 +1,5 @@
 ---
-title: Kullos – dette bør du vite når du fyrer, og når strømmen går
+title: Kullos og vedovn – dette bør du vite
 description: Kullos er en giftig gass uten farge og lukt. Se når faren er størst, hvilke symptomer du skal se etter, og hva du gjør – med råd fra Helsenorge/Giftinformasjonen og DSB.
 date: 2026-11-23
 order: 14
